@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from .models import User
 import re
-
+from django.contrib.auth.hashers import make_password
 
 class UserSerializer(serializers.ModelSerializer):
 
@@ -60,4 +60,5 @@ class UserSerializer(serializers.ModelSerializer):
     # -------- CREAR USUARIO --------
     def create(self, validated_data):
         validated_data.pop('confirm_password')
+        validated_data['password'] = make_password(validated_data['password'])
         return User.objects.create(**validated_data)

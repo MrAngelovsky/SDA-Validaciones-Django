@@ -1,18 +1,19 @@
-# API de Autenticación - Django REST Framework
+# API de Autenticación y Frontend - Django REST Framework
 
 ## 📌 Descripción del Proyecto
 
-Este proyecto es una API de autenticación desarrollada con Django y Django REST Framework.
+Este proyecto es una aplicación completa de autenticación que incluye un backend en Django REST Framework y un frontend nativo con Django Templates y Vanilla JS.
 
 Permite:
 
-- Registro de usuarios
-- Inicio de sesión
+- Registro de usuarios con validaciones nativas de HTML5 y backend.
+- Inicio de sesión seguro con protección contra fuerza bruta y hashing de contraseñas.
 - Validaciones personalizadas en los campos:
   - Nombre
-  - Correo electrónico
-  - Contraseña
-  - Confirmación de contraseña
+  - Correo electrónico (único)
+  - Contraseña (min. 8 caracteres)
+  - Confirmación de contraseña (coincidencia)
+- Mitigación de riesgos de seguridad (SQL Injection, XSS, enumeración de usuarios).
 
 ---
 
@@ -21,6 +22,7 @@ Permite:
 - Python 3
 - Django 6.0.1
 - Django REST Framework 3.16.1
+- HTML5, CSS y Vanilla JS (Frontend)
 - MySQL / SQLite (según configuración)
 - Virtual Environment (venv)
 
@@ -30,76 +32,102 @@ Permite:
 
 ### 1️⃣ Clonar el repositorio
 
+```bash
 git clone <URL_DEL_REPOSITORIO>
 cd SDA-Validaciones-Django
+```
 
 ---
 
 ### 2️⃣ Crear entorno virtual
 
+```bash
 python -m venv venv
+```
 
 Activar en Windows:
 
+```bash
 venv\Scripts\activate
+```
+
+Activar en MacOS/Linux:
+```bash
+source venv/bin/activate
+```
 
 ---
 
 ### 3️⃣ Instalar dependencias
 
+```bash
 python -m pip install -r requirements.txt
+```
 
 ---
 
-### 4️⃣ Crear migraciones
+### 4️⃣ Crear e Aplicar Migraciones
 
+```bash
 python manage.py makemigrations
-
----
-
-### 5️⃣ Aplicar migraciones
-
 python manage.py migrate
+```
 
 ---
 
-### 6️⃣ Ejecutar servidor
+### 5️⃣ Ejecutar servidor
 
+```bash
 python manage.py runserver
+```
 
 Servidor disponible en:
-
 http://127.0.0.1:8000/
 
 ---
 
-# 📌 Endpoints Disponibles
+# 🖥️ Rutas del Frontend (Interfaz de Usuario)
+
+Se han implementado vistas manejadas por plantillas de Django para interactuar fácilmente con la API desde el navegador.
+
+- **Login**: `http://127.0.0.1:8000/login/` (o ruta raíz `/`)
+- **Registro**: `http://127.0.0.1:8000/register/`
+- **Bienvenida**: `http://127.0.0.1:8000/welcome/` (Accesible tras login exitoso)
+
+*Nota: Los formularios de registro y login usan \`fetch\` (Vanilla JS) para interactuar con la API RESTful de manera asíncrona sin recargar la página, previniendo ataques XSS al renderizar los mensajes de error.*
+
+---
+
+# 📌 Endpoints de la API
 
 ## 🔹 Registro de Usuario
 
-POST /api/register/
+`POST /api/register/`
 
 ### Body (JSON)
 
+```json
 {
-  "first_name": "Alejandro",
+  "name": "Alejandro",
   "email": "alejandro@gmail.com",
-  "password": "12345678",
-  "confirm_password": "12345678"
+  "password": "passwordSegura123",
+  "confirm_password": "passwordSegura123"
 }
+```
 
-### Respuesta Exitosa
+### Respuesta Exitosa (200 OK)
 
+```json
 {
   "message": "Usuario registrado correctamente"
 }
+```
 
-### Posibles Errores
+### Posibles Errores (400 Bad Request)
 
 - Nombre obligatorio
 - Nombre no puede contener solo números
-- Correo inválido
-- Correo ya registrado
+- Correo inválido o ya registrado
 - Contraseña menor a 8 caracteres
 - Las contraseñas no coinciden
 
@@ -107,37 +135,62 @@ POST /api/register/
 
 ## 🔹 Login de Usuario
 
-POST /api/login/
+`POST /api/login/`
 
 ### Body (JSON)
 
+```json
 {
   "email": "alejandro@gmail.com",
-  "password": "12345678"
+  "password": "passwordSegura123"
 }
+```
 
-### Respuesta Exitosa
+### Respuesta Exitosa (200 OK)
 
+```json
 {
-  "message": "Login exitoso"
+  "message": "Login exitoso",
+  "name": "Alejandro"
 }
+```
 
-### Respuesta de Error
+### Respuestas de Error
 
-{
-  "error": "Credenciales inválidas"
-}
+- **Credenciales incorrectas (400 Bad Request):**
+  ```json
+  {
+    "error": "Credenciales incorrectas"
+  }
+  ```
+  *(Mensaje unificado para evitar ataques de enumeración de usuarios).*
+
+- **Demasiados Intentos (429 Too Many Requests):**
+  ```json
+  {
+    "error": "Demasiados intentos fallidos. Intente más tarde."
+  }
+  ```
+  *(Protección activa contra fuerza bruta: bloquea peticiones después de 5 intentos fallidos).*
 
 ---
 
 # 📂 Estructura del Proyecto
 
+```text
 SDA-Validaciones-Django/
 │
 ├── autenticacion/
-│   ├── serializers.py
-│   ├── views.py
+│   ├── frontend_views.py  # Vistas HTML
+│   ├── serializers.py     # Hashing y validación
+│   ├── views.py           # API Endpoints & Seguridad
 │   ├── urls.py
+│   └── templates/
+│       └── autenticacion/
+│           ├── base.html
+│           ├── register.html
+│           ├── login.html
+│           └── welcome.html
 │
 ├── sda_validaciones/
 │   ├── settings.py
@@ -146,9 +199,10 @@ SDA-Validaciones-Django/
 ├── manage.py
 ├── requirements.txt
 └── README.md
+```
 
 ---
 
 # 👨‍💻 Equipo
 
-Desarrollado como práctica académica utilizando Django REST Framework.
+Desarrollado como práctica académica utilizando Django REST Framework, incorporando mejores prácticas de seguridad en APIs y comunicación asíncrona en el frontend.
