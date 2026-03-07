@@ -16,8 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from autenticacion import frontend_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('autenticacion.urls')),
+    path('register/', frontend_views.register_page, name='register_page'),
+    path('login/', frontend_views.login_page, name='login_page'),
+    path('welcome/', frontend_views.welcome_page, name='welcome_page'),
+    path('', frontend_views.login_page, name='home'),
 ]
